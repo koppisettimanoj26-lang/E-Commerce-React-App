@@ -29,11 +29,11 @@ function AppRoutes() {
      />
      <Route
  path="/add-product"
- element={<AddProduct />}
+ element={<ProtectedRoute><AddProduct /></ProtectedRoute>}
 />
 <Route
  path="/edit-product/:id"
- element={<EditProduct />}
+ element={<ProtectedRoute><EditProduct /></ProtectedRoute>}
 />
 <Route
   path="/register"
@@ -48,14 +48,7 @@ function AppRoutes() {
   path="/logout"
   element={<Logout />}
 />
-<Route
-  path="/add-product"
-  element={
-    <ProtectedRoute>
-      <AddProduct />
-    </ProtectedRoute>
-  }
-/>
+
 
 <Route
   path="/wishlist"

@@ -11,7 +11,7 @@ hasher = PasswordHash.recommended()
 class RegisterInput(BaseModel):
     model_config = ConfigDict(extra= "forbid")
     name : Annotated[str,
-                     StringConstraints(
+                    StringConstraints(
                          strip_whitespace=True,min_length=2,
                          max_length=50
                      ),]
@@ -30,7 +30,7 @@ def register(user:RegisterInput,db:Database):
     email = user.email.lower()
     hashed_password = hasher.hash(user.password)
     try:
-        with db.cusror() as cursor:
+        with db.cursor() as cursor:
             cursor.execute(
                 """Insert Into USERS(name,email,password_hash)
                 values (%s,%s,%s)""",(user.name,email,hashed_password)

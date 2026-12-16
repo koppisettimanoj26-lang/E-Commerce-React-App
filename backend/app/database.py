@@ -9,7 +9,7 @@ from mysql.connector import Error,MySQLConnection
 
 env_path = Path(__file__).resolve().parent.parent/".env"
 load_dotenv(env_path)
-#print(env_path)
+print(env_path)
 
 def get_db():
     try:
@@ -18,7 +18,7 @@ def get_db():
             port = os.getenv("DB_PORT"),
             user = os.getenv("DB_USER"),
             password = os.getenv("DB_PASSWORD"),
-            database = os.getenv("DB_name")
+            database = os.getenv("DB_NAME")
         )
     except(Error,KeyError,ValueError) as exec:
         raise HTTPException(

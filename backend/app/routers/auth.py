@@ -24,7 +24,7 @@ OTP_LIFETIME = timedelta(minutes=5)
 OTP_RESEND = timedelta(seconds=60)
 OTP_MAX_ATTEMPTS = 5
 SEND_OTP_RESPONSE = {
-    "message": ""
+    "message": "OTP sent successfully"
 }
 class RegisterInput(BaseModel):
     model_config = ConfigDict(extra= "forbid")
@@ -53,7 +53,7 @@ class UserOutput(BaseModel):
     name:str
     email:EmailStr
     is_verified:bool
-class LoginInout(BaseModel):
+class LoginInput(BaseModel):
     email:EmailStr
     password:str=Field(min_length=1,max_length=100)
 
@@ -85,7 +85,7 @@ def hash_otp(user_id:int, otp:str) -> str:
     return hmac.digest(
         secret.encode("utf-8"),
         f"{user_id}:{otp}".encode("utf-8"),
-        "sha26",
+        "sha256",
     ).hex()
 
 #Define send otp function
@@ -128,7 +128,7 @@ def send_otp_email(email:str,otp:str):
              status_code = 201)
 def register(user:RegisterInput,db:Database):
     email = user.email.lower()
-    hashed_password = hasher.hash(user.password)
+    hashed_password = password_hasher.hash(user.password)
     try:
         with db.cursor() as cursor:
             cursor.execute(
@@ -157,4 +157,59 @@ def register(user:RegisterInput,db:Database):
 
 #--> return the public user fields --> react can receive
 
+#send otp 
+@router.post("/send-otp")
+def send_otp(payload: SendOTPInput,db:Database):
+    email = str(payload.email).lower()
+    with transaction(db) as cursor:
+        cursor.execute(
+            """Select id, is_verified,otp_sent_at
+            From users where email = %s
+            For UPDATE""",(email,),
+        )
+        user = cursor.fetchone()
+        if user is None or user["is_verified"]:
+            return SEND_OTP_RESPONSE
+        now = utc_now()
+        sent_at = user["otp_sent_at"]
+        if sent_at is not None and now < sent_at + OTP_RESEND:
+            return SEND_OTP_RESPONSE
+        otp = f"{secrets.randbelow(1_000_000):06d}"
+        cursor.execute(
+            """UPDATE USERS
+            SET otp_hash=%s,
+            otp_sent_at=%s,
+            otp_expires_at=%s,
+            otp_attempts=0 where id = %s""",
+            (hash_otp(user["id"],otp),now,
+             now+OTP_LIFETIME,user["id"]),
+        )
+        try:
+            send_otp_email(email,otp)
+        except(OSError,ValueError) as error:
+            logger.exception("OTP Mail delivery failed for user ID %s",user["id"])
+            raise HTTPException(status_code=502,
+                                detail = "Could not send Verification mail")from error
+    return SEND_OTP_RESPONSE
 
+
+@router.post("/verify-otp")
+def verify_otp(body:VerifyOTPInput,db:Database):
+    email = body.email.lower()
+    with db.cursor(dictionary=True,buffered= True) as cursor:
+        cursor.execute(
+            """SELECT id, is_verified, otp_hash, otp_attempts,
+            otp_expires_at > UTC_TIMESTAMP() as otp_valid
+            From users where email = %s FOR UPDATE""",(email,),
+        )
+        user = cursor.fetchone()
+        if user is None or user["is_verified"] or not user["otp_hash"]:
+            raise HTTPException(status_code=400,
+                                detail = "Invalid or expired Verification")
+        expires_at = user["otp_expires_at"]
+        if expires_at is None or utc_now() >= expires_at:
+            raise HTTPException(status_code=400,
+                                detail = "Code Expired, request a new one")
+        if user["otp_attempts"] >= OTP_MAX_ATTEMPTS:
+            raise HTTPException (status_code = 429,
+                                 detail = "Too Many attempts.")

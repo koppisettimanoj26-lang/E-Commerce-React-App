@@ -1,0 +1,4 @@
+import secrets
+secrets.token_urlsafe(32)
+'mAPMSudIZAsiRfaPsGx2v0CFEvotA95dKkLKJFODPxs'
+-- To generate secret Code in env

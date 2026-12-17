@@ -194,18 +194,19 @@ def send_otp(payload: SendOTPInput,db:Database):
 
 
 @router.post("/verify-otp")
-def verify_otp(body:VerifyOTPInput,db:Database):
-    email = body.email.lower()
-    with db.cursor(dictionary=True,buffered= True) as cursor:
+def verify_otp(payload:VerifyOTPInput,db:Database):
+    email = str(payload.email).lower()
+    with transaction(db) as cursor:
         cursor.execute(
             """SELECT id, is_verified, otp_hash, otp_attempts,
-            otp_expires_at > UTC_TIMESTAMP() as otp_valid
+            otp_expires_at
             From users where email = %s FOR UPDATE""",(email,),
         )
         user = cursor.fetchone()
         if user is None or user["is_verified"] or not user["otp_hash"]:
             raise HTTPException(status_code=400,
                                 detail = "Invalid or expired Verification")
+        print(user)
         expires_at = user["otp_expires_at"]
         if expires_at is None or utc_now() >= expires_at:
             raise HTTPException(status_code=400,
@@ -213,3 +214,26 @@ def verify_otp(body:VerifyOTPInput,db:Database):
         if user["otp_attempts"] >= OTP_MAX_ATTEMPTS:
             raise HTTPException (status_code = 429,
                                  detail = "Too Many attempts.")
+
+        matches = hmac.compare_digest(
+            user['otp_hash'],
+            hash_otp(user["id"],payload.otp)
+        )
+        if matches:
+            cursor.execute(
+                """UPDATE USERS
+                SET IS_VERIFIED = 1, otp_hash = null,
+                otp_expires_at = null, otp_attempts = 0
+                where id = %s""",(user["id"],),
+            )
+        else:
+            cursor.execute(
+                """UPDATE USERS SET
+                otp_attempts = otp_attempts+1
+                where id = %s""",(user["id"],),
+            )
+    if not matches:
+        raise HTTPException(status_code = 400,
+                            detail = "Incorrect Verification code")
+    return {"message":"Email verified Successfully",
+            "is_verified":True}

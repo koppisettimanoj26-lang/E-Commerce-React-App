@@ -49,6 +49,15 @@ def test_db(db:Database):
     return {"status": "Connected to Mysql",
             "result":result}
 
+@app.get('/products')
+def get_products(db:Database):
+    with db.cursor(dictionary=True) as cursor:
+        cursor.execute(
+            """SELECT id,name,brand,price,image,category,budget,rating
+            from catlog_products order by id"""
+        )
+        return cursor.fetchall()
+
 if __name__ == "__main__":
     import uvicorn 
     uvicorn.run(app,port = 8005)

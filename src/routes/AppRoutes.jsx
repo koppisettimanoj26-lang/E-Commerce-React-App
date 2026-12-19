@@ -10,7 +10,8 @@ import EditProduct from "../pages/EditProduct";
 import Register from "../pages/Register";
 import Login from "../pages/Login";
 import Logout from "../pages/Logout";
-function AppRoutes() {
+import VerifyEmail from "../pages/VerifyEmail";
+function AppRoutes({setUser}) {
  return (
    <Routes>
      <Route
@@ -42,8 +43,10 @@ function AppRoutes() {
 
 <Route
   path="/login"
-  element={<Login />}
+  element={<Login setUser={setUser} />}
 />
+
+<Route path = "/verify-email" element = {<VerifyEmail />} />
 <Route
   path="/logout"
   element={<Logout />}
@@ -54,6 +57,7 @@ function AppRoutes() {
   path="/wishlist"
   element={<Wishlist />}
 />
+
 
    </Routes>
  );

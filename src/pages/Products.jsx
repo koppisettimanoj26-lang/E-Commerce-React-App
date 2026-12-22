@@ -56,11 +56,9 @@ function Products() {
 
   return (
     <>
-      <h1>Popular Products</h1>
-
-      <Link to="/add-product" className="view-btn">
-        Add Product
-      </Link>
+      <div className="products-header">
+        <h1>Popular Products</h1>
+      </div>
 
       <div className="filters">
         <input
@@ -69,6 +67,7 @@ function Products() {
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
+
 
         <select
           aria-label="Filter by category"

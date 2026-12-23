@@ -4,18 +4,18 @@ import AppRoutes from "./routes/AppRoutes";
 
 function App() {
   const [user, setUser] = useState(null);
-  function handleLogut(){
+  function handleLogut() {
     setUser(null);
   }
- return (
-   <>
-     <Navbar user={user} onLogout={handleLogut}/>
+  return (
+    <>
+      <Navbar user={user} onLogout={handleLogut} />
 
-     <main>
-       <AppRoutes setUser={setUser}/>
-     </main>
-   </>
- );
+      <main>
+        <AppRoutes setUser={setUser} />
+      </main>
+    </>
+  );
 }
 
 export default App;

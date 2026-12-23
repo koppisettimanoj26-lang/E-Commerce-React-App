@@ -43,19 +43,6 @@ function ProductCard({
           View
         </Link>
 
-        <Link
-          className="edit-btn"
-          to={`/edit-product/${product.id}`}
-        >
-          Edit
-        </Link>
-
-        <button
-          className="delete-btn"
-          onClick={() => onDelete(product.id)}
-        >
-          Delete
-        </button>
       </div>
 
       <button

@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import api from "../services/api";
+import { useDispatch } from "react-redux";
+import { addToCart } from "../features/cartSlice";
+
 
 export default function ProductDetails() {
   const { id } = useParams();
@@ -42,6 +45,12 @@ export default function ProductDetails() {
   }
 
   if (!product) return <p>Loading product…</p>;
+
+  <button type = "button"
+  class = "view-btn"
+  onClick={() => dispatch(addToCart(product))}> 
+  ADD TO CART
+  </button>
 
   return (
     <div className="details">

@@ -12,7 +12,7 @@ function App() {
       <Navbar user={user} onLogout={handleLogut} />
 
       <main>
-        <AppRoutes setUser={setUser} />
+        <AppRoutes user={user} setUser={setUser} />
       </main>
     </>
   );

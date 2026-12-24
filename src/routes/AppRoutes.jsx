@@ -21,7 +21,7 @@ function AppRoutes({user,setUser}) {
 
      <Route
        path="/products"
-       element={<Products />}
+       element={<Products user={user}/>}
      />
 
      <Route

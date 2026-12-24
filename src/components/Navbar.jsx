@@ -3,6 +3,7 @@ import { useSelector } from "react-redux";
 
 function Navbar({ user, onLogout }) {
   const wishlist = useSelector((state) => state.wishlist);
+  
 
   return (
     <nav>
